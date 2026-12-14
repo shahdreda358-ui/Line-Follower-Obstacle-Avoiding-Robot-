@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dodgex – Line Follower + Obstacle Avoiding Robot</title>
+<meta name="claude:search" content="An animated one-page website presenting a student project report: a four-wheel Arduino UNO robot car that follows a black line and avoids obstacles. It covers components, wiring, assembly, real-world applications and an interactive logic simulator. Also known as a line follower robot or Arduino robot car project.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--tx:#1b2433;--mu:#5b6678;--bl:#0b3d91;--rd:#c0392b;--am:#f0a500;--bd:#e1e6ef;--hero:linear-gradient(135deg,#0b3d91,#102a5c);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#172033;--tx:#e8edf6;--mu:#9aa7bd;--bl:#7fb0ff;--bd:#27334b;--hero:linear-gradient(135deg,#10214a,#0a1226);color-scheme:dark}}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 12px;align-items:center}
+nav b{color:var(--rd);margin-right:10px;white-space:nowrap}
+nav a{color:var(--mu);text-decoration:none;font-size:13px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+nav a:hover{background:var(--bl);color:#fff}
+.hero{background:var(--hero);color:#fff;padding:48px 20px 20px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,5vw,44px)}
+.hero p{margin:0 auto;max-width:620px;opacity:.85}
+.hero svg{width:100%;max-width:760px;margin-top:14px}
+section{max-width:1040px;margin:auto;padding:48px 18px}
+h2{color:var(--bl);font-size:28px;margin:0 0 6px;display:inline-block;border-bottom:3px solid var(--am);padding-bottom:4px}
+h3{margin:18px 0 8px;color:var(--bl)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 10px 24px #0002}
+.card h4{margin:6px 0;color:var(--bl)}
+.card p{margin:4px 0;font-size:14px;color:var(--mu)}
+.card p b{color:var(--tx)}
+.ico{font-size:40px;display:inline-block;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-7px) rotate(4deg)}}
+.qty{float:right;background:#f0a50033;color:var(--am);font-weight:700;font-size:12px;border-radius:6px;padding:2px 8px}
+.rv{opacity:0;transform:translateY(30px);transition:all .7s}
+.rv.on{opacity:1;transform:none}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:14px}
+th{background:var(--bl);color:#fff;text-align:left}
+th,td{padding:9px 12px;border-bottom:1px solid var(--bd)}
+.sc{overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chip{background:var(--card);border:2px solid var(--bl);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+.arr{color:var(--am);font-size:20px;animation:nd 1s infinite}
+@keyframes nd{50%{transform:translateX(5px)}}
+.pulse{animation:pl 3s infinite}
+@keyframes pl{0%,100%{background:var(--card)}50%{background:#f0a50040}}
+.steps{counter-reset:s;display:grid;gap:10px;margin-top:16px}
+.steps div{background:var(--card);border-left:5px solid var(--rd);border-radius:10px;padding:10px 14px 10px 54px;position:relative;font-size:14px}
+.steps div:before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:var(--rd);color:#fff;display:grid;place-items:center;font-weight:700}
+.warn{background:#c0392b1a;border:1px solid var(--rd);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+.sim{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-top:18px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tg{display:flex;gap:8px;margin:6px 0 12px}
+.tg button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--bd);background:var(--bg);color:var(--tx);font-weight:700;cursor:pointer}
+.tg button.k{background:#111;color:#fff;border-color:var(--am)}
+.road{height:130px;border-radius:12px;background:#8a93a3;position:relative;overflow:hidden}
+.road i{position:absolute;left:0;right:0;top:55px;height:20px;background:#222}
+#rb{position:absolute;left:42%;bottom:10px;font-size:40px;transition:all .5s}
+#ob{position:absolute;left:44%;top:6px;font-size:32px;transition:opacity .4s}
+#out{font-size:20px;font-weight:800;color:var(--rd);margin-top:10px}
+.big{font-size:44px;display:inline-block}
+.spin{animation:sp 4s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.bounce{animation:bn 1.2s infinite}@keyframes bn{50%{transform:translateY(-12px)}}
+.wob{animation:wb 1.5s infinite}@keyframes wb{50%{transform:rotate(12deg) scale(1.15)}}
+.slide{animation:sd 2s ease-in-out infinite}@keyframes sd{50%{transform:translateX(14px)}}
+footer{text-align:center;padding:30px;color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<nav><b>Dodgex</b><a href="#intro">Intro</a><a href="#parts">Components</a><a href="#wiring">Wiring</a><a href="#design">Design</a><a href="#build">Assembly</a><a href="#apps">Applications</a><a href="#logic">Logic</a><a href="#end">Conclusion</a></nav>
+
+<header class="hero">
+<h1>Line Follower + Obstacle Avoiding Robot</h1>
+<p>Arduino UNO &amp; L298N Motor Driver – a four-wheel robot that drives itself.</p>
+<svg viewBox="0 0 600 260" role="img" aria-label="Animated robot following a line and detecting an obstacle">
+<rect width="600" height="260" rx="16" fill="#dfe5ee"/>
+<path id="p" d="M20,200 C120,200 150,90 270,90 S410,215 580,175" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+<path d="M20,200 C120,200 150,90 270,90 S410,215 580,175" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 10"><animate attributeName="stroke-dashoffset" from="0" to="-36" dur="1s" repeatCount="indefinite"/></path>
+<g transform="translate(385,170)"><rect x="-16" y="-16" width="32" height="32" rx="4" fill="#c0392b"/><text y="5" text-anchor="middle" font-size="11" fill="#fff">BOX</text><circle r="26" fill="none" stroke="#c0392b" stroke-width="2"><animate attributeName="r" values="20;40" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.5s" repeatCount="indefinite"/></circle></g>
+<g><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#p"/></animateMotion>
+<rect x="-22" y="-13" width="44" height="26" rx="5" fill="#0b3d91"/><rect x="-16" y="-17" width="12" height="5" fill="#f0a500"/><rect x="6" y="-17" width="12" height="5" fill="#f0a500"/><rect x="-16" y="12" width="12" height="5" fill="#f0a500"/><rect x="6" y="12" width="12" height="5" fill="#f0a500"/><circle cx="22" cy="-6" r="3" fill="#7fffd4"/><circle cx="22" cy="6" r="3" fill="#7fffd4"/>
+<path d="M30,-8 Q40,0 30,8" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></path><path d="M38,-14 Q54,0 38,14" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="opacity" values="0;1;0" dur="1s" repeatCount="indefinite"/></path></g>
+</svg>
+</header>
+
+<section id="intro"><h2 class="rv">1. Introduction</h2>
+<p class="rv">A four-wheel autonomous robot car that drives itself with no human control. It <b>follows a black line</b> on the floor and <b>detects obstacles</b>, steers around them, then returns to the line. An Arduino UNO reads two IR sensors and an HC-SR04 ultrasonic sensor, then commands the L298N driver that powers the four DC gear motors.</p>
+<h3 class="rv">Objectives</h3><div class="grid" id="obj"></div>
+<h3 class="rv">How it works</h3><div class="steps" id="how"></div>
+</section>
+
+<section id="parts"><h2 class="rv">2. Components: Function and Importance</h2><div class="grid" id="cp"></div></section>
+
+<section id="wiring"><h2 class="rv">3. Block Diagram and Wiring</h2>
+<div class="flow rv"><span class="chip pulse">🔋 Battery 7.4V</span><span class="arr">➜</span><span class="chip pulse">🔘 Switch</span><span class="arr">➜</span><span class="chip pulse">🟥 L298N</span><span class="arr">➜</span><span class="chip pulse">⚙️ 4 DC Motors</span></div>
+<div class="flow rv"><span class="chip">🟥 L298N 5V out</span><span class="arr">➜</span><span class="chip pulse">🟦 Arduino UNO</span><span class="arr">➜</span><span class="chip pulse">👁️ 2 IR + 📡 HC-SR04 + 🔄 Servo</span></div>
+<div class="sc rv"><table><tr><th>Component</th><th>Pin</th><th>Connects To</th></tr>
+<tr><td>IR Sensor (Left)</td><td>OUT / VCC / GND</td><td>A0 / 5V / GND</td></tr>
+<tr><td>IR Sensor (Right)</td><td>OUT / VCC / GND</td><td>A1 / 5V / GND</td></tr>
+<tr><td>HC-SR04</td><td>Echo / Trig / VCC / GND</td><td>A2 / A3 / 5V / GND</td></tr>
+<tr><td>Servo SG90</td><td>Signal / Red / Brown</td><td>A5 / 5V / GND</td></tr>
+<tr><td>L298N</td><td>ENA, IN1, IN2, IN3, IN4, ENB</td><td>D10, D9, D8, D7, D6, D5</td></tr>
+<tr><td>L298N</td><td>OUT1-OUT2 / OUT3-OUT4</td><td>Left motor pair / Right motor pair</td></tr>
+<tr><td>Battery + Switch</td><td>Positive (via switch) / Negative</td><td>L298N 12V / GND</td></tr>
+<tr><td>L298N 5V</td><td>5 V output</td><td>Arduino 5V pin + breadboard</td></tr></table></div>
+<div class="warn rv"><b>Important:</b> all grounds (battery, driver, Arduino and sensors) must be connected together. If the pins in your code differ from this table, follow the code.</div>
+<p class="rv"><b>Power distribution:</b> the two 18650 cells (7.4 V) go through the switch to the L298N 12V input. It drives the motors, and its built-in 5 V regulator powers the Arduino, which then feeds the sensors and servo through the breadboard.</p></section>
+
+<section id="design"><h2 class="rv">4. Circuit Diagram and Robot Design</h2>
+<p class="rv">Top view of the assembled robot – hover a part to highlight it.</p>
+<div class="rv" style="max-width:640px;margin:auto"><svg viewBox="0 0 520 300" style="width:100%">
+<style>.w{fill:#222}.pt{cursor:pointer;transition:.2s}.pt:hover{filter:brightness(1.3)}text{font:11px system-ui;fill:var(--tx)}</style>
+<g class="w"><rect x="90" y="20" width="80" height="28" rx="6"/><rect x="300" y="20" width="80" height="28" rx="6"/><rect x="90" y="252" width="80" height="28" rx="6"/><rect x="300" y="252" width="80" height="28" rx="6"/></g>
+<rect x="60" y="45" width="360" height="210" rx="26" fill="#9cc6ee" opacity=".7"/>
+<g class="pt"><rect x="75" y="65" width="125" height="45" rx="6" fill="#0b3d91"/><text x="90" y="92" fill="#fff" style="fill:#fff">🔋 2×18650</text></g>
+<g class="pt"><rect x="75" y="190" width="125" height="40" rx="6" fill="#2a7ac0"/><text x="105" y="214" style="fill:#fff">Arduino UNO</text></g>
+<g class="pt"><rect x="225" y="80" width="75" height="100" rx="6" fill="#d9534f"/><text x="238" y="135" style="fill:#fff">L298N</text></g>
+<g class="pt"><rect x="75" y="125" width="40" height="22" rx="4" fill="#e74c3c"/><text x="80" y="140" style="fill:#fff">ON/OFF</text></g>
+<g class="pt"><rect x="335" y="62" width="40" height="20" rx="3" fill="#1a5fd0"/><text x="380" y="76">IR Left</text></g>
+<g class="pt"><rect x="335" y="222" width="40" height="20" rx="3" fill="#1a5fd0"/><text x="380" y="236">IR Right</text></g>
+<g class="pt"><circle cx="360" cy="152" r="16" fill="#f0a500"/><text x="385" y="150">HC-SR04</text><text x="385" y="164">on Servo SG90</text>
+<circle cx="360" cy="152" r="18" fill="none" stroke="#f0a500" stroke-width="2"><animate attributeName="r" values="18;60" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle></g>
+<text x="440" y="285" style="fill:var(--rd);font-weight:700">FRONT ➜</text>
+</svg></div></section>
+
+<section id="build"><h2 class="rv">5. Assembly Steps</h2><div class="steps" id="as"></div>
+<div class="warn rv"><b>⚠️ Safety Notes</b><br>• Check battery polarity before switching on – reversing it can damage the driver and Arduino.<br>• Use a proper charger for 18650 cells and never short-circuit them.<br>• Switch the robot off while changing any wiring.</div>
+<h3 class="rv">Testing Procedure</h3><div class="sc rv"><table id="tt"><tr><th>#</th><th>Test</th><th>Expected Result</th></tr></table></div></section>
+
+<section id="apps"><h2 class="rv">6. Real-World Applications</h2><div class="grid" id="ap"></div>
+<h3 class="rv">7. Our Robot vs. Real Systems</h3><div class="sc rv"><table><tr><th>Part in our robot</th><th>Equivalent in real systems</th></tr>
+<tr><td>2 × IR line sensors</td><td>Magnetic / optical tape sensors in AGVs, lane cameras in cars, cliff sensors in vacuums</td></tr>
+<tr><td>HC-SR04 ultrasonic sensor</td><td>Parking sensors, sonar on delivery robots</td></tr>
+<tr><td>Servo scanning the sensor</td><td>Rotating LiDAR / laser scanners</td></tr>
+<tr><td>Arduino UNO</td><td>Industrial controller / on-board computer</td></tr>
+<tr><td>L298N + DC gear motors</td><td>Industrial motor drives and wheel motors</td></tr></table></div></section>
+
+<section id="logic"><h2 class="rv">8. Program Logic</h2>
+<p class="rv">Try it: toggle each IR sensor and slide the distance to see what the robot does.</p>
+<div class="sim rv"><div>
+<b>Left IR</b><div class="tg"><button id="L">White (0)</button></div>
+<b>Right IR</b><div class="tg"><button id="R">White (0)</button></div>
+<b>Distance: <span id="dv">60</span> cm</b><input id="ds" type="range" min="5" max="100" value="60" style="width:100%">
+<div id="out"></div></div>
+<div class="road"><i></i><span id="ob">📦</span><span id="rb">🚗</span></div></div>
+<div class="sc rv" style="margin-top:16px"><table><tr><th>Left IR</th><th>Right IR</th><th>Distance</th><th>Robot Action</th></tr>
+<tr><td>White (0)</td><td>White (0)</td><td>&gt; 20 cm</td><td>Move forward</td></tr>
+<tr><td>White (0)</td><td>Black (1)</td><td>&gt; 20 cm</td><td>Turn right</td></tr>
+<tr><td>Black (1)</td><td>White (0)</td><td>&gt; 20 cm</td><td>Turn left</td></tr>
+<tr><td>Black (1)</td><td>Black (1)</td><td>—</td><td>Stop</td></tr>
+<tr><td>Any</td><td>Any</td><td>≤ 20 cm</td><td>Stop and avoid the obstacle</td></tr></table></div>
+<h3 class="rv">Obstacle avoiding steps</h3>
+<div class="flow rv"><span class="chip">🛑 Stop</span><span class="arr">➜</span><span class="chip">🔄 Servo scans right</span><span class="arr">➜</span><span class="chip">🔄 Then left</span><span class="arr">➜</span><span class="chip">📏 Pick the clearer side</span><span class="arr">➜</span><span class="chip">↪️ Turn, forward, turn back</span><span class="arr">➜</span><span class="chip">⚫ Find the line again</span></div>
+<h3 class="rv">Flowchart</h3>
+<div class="flow rv" id="fc"></div>
+<h3 class="rv">Troubleshooting</h3><div class="grid" id="tr"></div></section>
+
+<section id="end"><h2 class="rv">Conclusion</h2>
+<p class="rv">The project combined two functions in one robot using simple, low-cost parts. It showed how to read sensors, control motors and build automatic decision logic. <b>Future improvements:</b> more IR sensors for better accuracy, PID control for smoother motion, or a Bluetooth module for phone control.</p></section>
+<footer>Dodgex · Line Follower + Obstacle Avoiding Robot</footer>
+
+<script>
+const $=s=>document.getElementById(s);
+const fill=(id,a,f)=>{$(id).innerHTML=a.map(f).join('')};
+fill('obj',["Design and build a microcontroller-based mobile robot.","Understand how IR sensors tell light surfaces from dark ones.","Use ultrasonic waves to measure distance.","Control motor speed and direction with PWM and an H-Bridge.","Combine several functions in one decision-making program."],(t,i)=>`<div class="card rv"><span class="ico" style="font-size:30px;animation-delay:${i*.3}s">${["🛠️","👁️","📡","⚙️","🧠"][i]}</span><p>${t}</p></div>`);
+fill('how',["The left and right IR sensors continuously read the floor on both sides of the line.","If both see white, the robot moves forward.","If the right sensor touches black it turns right; if the left one does, it turns left.","The ultrasonic sensor measures distance; closer than about 20 cm, the robot stops.","The servo turns the sensor left and right to find the clear side; the robot drives around the obstacle and returns to the line."],t=>`<div class="rv">${t}</div>`);
+const C=[["🟦","Arduino UNO",1,"The brain. Reads the IR and ultrasonic sensors, runs the program and commands the motor driver and servo.","Without it the robot cannot take any decision."],
+["🟥","L298N Motor Driver",1,"Takes small control signals and switches the high battery current to the motors (direction IN1–IN4, speed ENA/ENB with PWM).","Arduino pins cannot supply motor current; the L298N protects the Arduino."],
+["👁️","IR Sensor Module",2,"Shines infrared light on the floor and detects white surface or black line.","The robot's 'eyes' for line following."],
+["📡","Ultrasonic HC-SR04",1,"Sends an ultrasonic pulse and times the echo to calculate distance.","Makes obstacle avoiding possible: stops before anything closer than about 20 cm."],
+["🔄","Servo SG90 + Holder",1,"Carries the ultrasonic sensor and turns it right and left to scan both sides.","One sensor can look in several directions to choose the clear side."],
+["⚙️","DC Gear Motors (TT)",4,"Convert electrical energy to rotation; the gearbox reduces speed and increases torque.","They move the robot; different speeds on each side make it turn."],
+["🛞","Robot Car Wheels",4,"Rubber tyres fixed on the motor shafts.","Good grip keeps the robot straight and accurate on the track."],
+["🚙","4-Wheel Chassis Kit",1,"Two acrylic plates with spacers and screws holding all parts.","Strong, light body with sensors at the right height."],
+["🔋","18650 Batteries ×2 + Holder","1 set","Two Li-ion cells in series supply about 7.4 V.","Make the robot portable; enough current keeps the Arduino from resetting."],
+["🔘","On/Off Switch",1,"Connects or disconnects the battery.","Turn the robot off safely and save the batteries."],
+["🧩","Solderless Breadboard",1,"Shares the 5 V and GND lines between sensors and servo.","Neat wiring, easy to change without soldering."],
+["🧵","Jumper Wires (M-F, M-M, Hard)","—","Connect sensors to Arduino, Arduino to L298N, and power lines.","A single loose wire can stop a sensor or a motor."]];
+fill('cp',C,(c,i)=>`<div class="card rv"><span class="qty">Qty: ${c[2]}</span><span class="ico" style="animation-delay:${i*.2}s">${c[0]}</span><h4>${c[1]}</h4><p><b>Function:</b> ${c[3]}</p><p><b>Importance:</b> ${c[4]}</p></div>`);
+fill('as',["Prepare the chassis: fix the four DC gear motors to the bottom plate and attach the wheels.","Solder two wires to each motor, then join the two left motors together and the two right motors together.","Fix the L298N on the chassis; left pair to OUT1/OUT2, right pair to OUT3/OUT4.","Mount the 18650 holder; positive through the switch to L298N 12V, negative to GND.","Mount the Arduino UNO on the top plate; connect L298N 5V and GND to Arduino 5V and GND.","Install the IR sensors at the front, facing down, about 1 cm above the floor, on both sides of the line.","Fix the SG90 at the front, then mount the HC-SR04 on it with the sensor holder.","Wire the signals as in the wiring table, using the breadboard for 5V and GND.","Upload the code from the Arduino IDE by USB, then disconnect it.","Test and calibrate: adjust the IR potentiometers on the track and check motor directions."],t=>`<div class="rv">${t}</div>`);
+[["Switch on the robot","Arduino and L298N power LEDs light up"],["Hold each IR sensor over white, then black","Sensor LED changes state"],["Run all motors forward","All four wheels turn the same direction"],["Place the robot on a straight line","Robot moves forward along the line"],["Place the robot on a curved track","Robot turns left/right to stay on the line"],["Put an obstacle on the line","Stops at about 20 cm, scans, goes around and returns to the line"]].forEach((r,i)=>$('tt').insertAdjacentHTML('beforeend',`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`));
+const A=[["🏭","slide","Warehouse & Factory AGVs","Automated Guided Vehicles carry goods around factories and warehouses; low-cost versions follow magnetic or coloured tape on the floor.","exactly like our IR sensors following the black line."],
+["🏥","bounce","Hospital Delivery Robots","Robots such as the Aethon TUG deliver medicines, meals and lab samples, using infrared and ultrasonic sensors to move safely around people.","same idea as our HC-SR04 detecting and avoiding obstacles."],
+["🚗","wob","Car Parking Sensors","Bumper ultrasonic sensors time the echo to measure distance, then warn the driver with beeps.","the same echo-timing principle as our HC-SR04."],
+["🧹","spin","Robot Vacuum Cleaners","Downward IR 'cliff sensors': when reflection disappears (e.g. stairs) the robot stops, backs up and turns away.","like our downward IR sensors reading the floor."],
+["🛣️","slide","Lane Keeping in Modern Cars","A front camera detects lane markings and gently steers the car back if it drifts.","a full-size line following: detect the line, correct the steering."],
+["🌱","bounce","Smart Agriculture & Greenhouses","Line-guided carts move along fixed paths between plant rows and stop when a worker or obstacle is in front.","combines both functions: follow a path and avoid obstacles."]];
+fill('ap',A,a=>`<div class="card rv"><span class="big ${a[1]}">${a[0]}</span><h4>${a[2]}</h4><p>${a[3]}</p><p style="background:#f0a50026;padding:6px 8px;border-radius:8px"><b>Link to our project:</b> ${a[4]}</p></div>`);
+const F=["Start","Measure distance","Distance ≤ 20 cm?","Yes → Avoid obstacle","No → Read left &amp; right IR","Decide direction","Drive motors","Repeat 🔁"];
+fill('fc',F,(t,i)=>`<span class="chip" id="f${i}">${t}</span>${i<7?'<span class="arr">➜</span>':''}`);
+let fi=0;setInterval(()=>{F.forEach((_,i)=>$('f'+i).style.background=i==fi?'#f0a50066':'');fi=(fi+1)%8},700);
+fill('tr',[["🙈","Robot does not see the line","Adjust the IR potentiometer and lower the sensor to about 1 cm from the floor."],["↩️","Robot turns the wrong way","Swap the two motor wires on the driver output."],["🔌","Arduino resets by itself","Batteries are weak: recharge them or lower the PWM speed."]],a=>`<div class="card rv"><span class="ico">${a[0]}</span><h4>${a[1]}</h4><p>${a[2]}</p></div>`);
+let l=0,r=0;const rb=$('rb'),ob=$('ob'),ds=$('ds');
+function sim(){const d=+ds.value;$('dv').textContent=d;$('L').textContent=l?'Black (1)':'White (0)';$('R').textContent=r?'Black (1)':'White (0)';$('L').className=l?'k':'';$('R').className=r?'k':'';
+let t,x='42%',rot=0,bt='10px';ob.style.opacity=d<=20?1:.15;
+if(d<=20){t='⛔ Stop and avoid the obstacle';bt='48px'}else if(l&&r)t='⛔ Stop';else if(r){t='↪️ Turn right';rot=35;x='55%'}else if(l){t='↩️ Turn left';rot=-35;x='30%'}else{t='⬆️ Move forward';bt='30px'}
+$('out').textContent=t;rb.style.left=x;rb.style.bottom=bt;rb.style.transform=`rotate(${rot}deg)`}
+$('L').onclick=()=>{l^=1;sim()};$('R').onclick=()=>{r^=1;sim()};ds.oninput=sim;sim();
+const io=new IntersectionObserver(e=>e.forEach(i=>{if(i.isIntersecting){i.target.classList.add('on');io.unobserve(i.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((e,i)=>{e.style.transitionDelay=(i%4)*.08+'s';io.observe(e)});
+</script>
+</body>
+</html>
